@@ -5,7 +5,7 @@
 > a snippet is wrong, and report each deviation.
 >
 > Git rule (user's standing rule): no `git add`, `git commit`, `git push` or branch creation anywhere.
-> The plugin lives outside any repository. This PLAN.md sits untracked in the DictatorsDelivery repo; leave it untracked.
+> The plugin lives outside any repository. This PLAN.md sits untracked in another repository; leave it untracked.
 
 Goal: Opus 5.5 as the main model with Haiku 5.5 subagents by default, and a one-command, session-only
 switch to GLM-5.4 with GLM-5.3-Flash subagents, all driven by a pair list in config.yaml.
@@ -17,7 +17,7 @@ pair's `sub` model. The main model itself is switched with Hermes's built-in `/m
 in one quick-command alias per pair (`/pair-glm`, `/pair-claude`). So switching the main model also switches
 the subagents, and nothing is written to config.yaml.
 
-Tech stack: Python plugin for Hermes Agent v1.0.4 (install: `C:\Users\chara\AppData\Local\hermes\hermes-agent`),
+Tech stack: Python plugin for Hermes Agent v1.0.4 (install: `%LOCALAPPDATA%\hermes\hermes-agent`),
 public plugin APIs only: `ctx.register_delegation_provider`, `ctx.register_hook`, `ctx.register_command`,
 `ctx.register_cli_command`. Tests: pytest, run through `uv` on top of the Hermes venv.
 
@@ -41,7 +41,7 @@ both models. D1 explains why that is not possible through the plugin API, so the
 
 ## Facts this plan relies on (checked 2026-12-15 against the installed Hermes)
 
-- Hermes Agent v1.0.4, stable. Plugins dir: `C:\Users\chara\AppData\Local\hermes\plugins\`. Enabled plugins are
+- Hermes Agent v1.0.4, stable. Plugins dir: `%LOCALAPPDATA%\hermes\plugins\`. Enabled plugins are
   listed in `plugins.enabled`; `hermes plugins enable <name>` exists.
 - Current config: `model.default: claude-opus-5-5`, `model.provider: anthropic`, `model.reasoning_effort: high`;
   `delegation.model: glm-5.4`, `delegation.provider: zai`, `delegation.reasoning_effort: max`,
@@ -67,7 +67,7 @@ both models. D1 explains why that is not possible through the plugin API, so the
 - The Hermes venv has no pytest. This works (proven on advanced-delegation, 3 passed):
   `PYTHONPATH=<hermes-agent> uv run --no-project --python <hermes-agent>/venv/Scripts/python.exe --with pytest python -m pytest ...`
 - `hermes chat -q "..." --oneshot -m MODEL --provider PROVIDER` exists for one-shot live checks.
-- INFO logs land in `C:\Users\chara\AppData\Local\hermes\logs\` (`logging.level: INFO`).
+- INFO logs land in `%LOCALAPPDATA%\hermes\logs\` (`logging.level: INFO`).
 
 Unverified until Phase 0: the model id `glm-5.3-flash` on provider `zai`, and that `HERMES_SESSION_ID` is bound
 to the delegating session while `route_task` runs (the code falls back to "latest main model" if not).
@@ -77,14 +77,14 @@ to the delegating session while `route_task` runs (the code falls back to "lates
 ```bash
 unset PYTHONPATH
 export TMPDIR="$LOCALAPPDATA/hermes/cache/scratch"
-export HA="C:/Users/chara/AppData/Local/hermes/hermes-agent"
-export MP="C:/Users/chara/AppData/Local/hermes/plugins/model-pairs"
+export HA="$LOCALAPPDATA/hermes/hermes-agent"
+export MP="$LOCALAPPDATA/hermes/plugins/model-pairs"
 mp_test() { (cd "$MP" && PYTHONPATH="$HA" uv run --no-project --python "$HA/venv/Scripts/python.exe" --with pytest python -m pytest -q -p no:cacheprovider "$@"); }
 ```
 
 ## Files
 
-All new, under `C:\Users\chara\AppData\Local\hermes\plugins\model-pairs\`:
+All new, under `%LOCALAPPDATA%\hermes\plugins\model-pairs\`:
 
 | File | Role |
 |------|------|
@@ -98,7 +98,7 @@ All new, under `C:\Users\chara\AppData\Local\hermes\plugins\model-pairs\`:
 | `README.md` | Usage and rollback |
 | `pytest.ini`, `tests/conftest.py`, `tests/test_pairs.py`, `tests/test_provider.py`, `tests/test_register.py` | Tests |
 
-Modified (Phase 4 only): `C:\Users\chara\AppData\Local\hermes\config.yaml` through `hermes config set` and
+Modified (Phase 4 only): `%LOCALAPPDATA%\hermes\config.yaml` through `hermes config set` and
 `hermes pairs install`. A backup is taken first.
 
 ---
@@ -933,7 +933,7 @@ hermes config set delegation.backends.pairs.pairs.glm.sub.model glm-5.3-flash
 hermes config get delegation.backends --json
 ```
 Expected: the JSON shows both pairs and `default: claude`. If `config set` won't create nested keys, add this
-block by hand under the existing `delegation:` key in `C:\Users\chara\AppData\Local\hermes\config.yaml`:
+block by hand under the existing `delegation:` key in `%LOCALAPPDATA%\hermes\config.yaml`:
 ```yaml
   backends:
     pairs:
